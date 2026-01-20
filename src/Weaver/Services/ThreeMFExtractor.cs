@@ -270,7 +270,7 @@ public sealed class ThreeMFExtractor
                 Name: "A1 Mini - Default",
                 Description: "Default plate change routine",
                 Model: PrinterModel.A1M,
-                GCode: PlateChangeRoutines.A1M_SwapMod
+                GCode: PlateChangeRoutines.A1M_SwapMod.GCode
             ),
             PrinterModel.A1 => null,
             _ => null

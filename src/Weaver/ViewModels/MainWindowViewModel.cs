@@ -52,24 +52,15 @@ public partial class MainWindowViewModel : ViewModelBase
         AvailablePrinters = new ObservableCollection<Printer>
         {
             Printers.A1M,
-            Printers.A1
+            Printers.A1,
         };
 
         // Initialize plate change routines
         AvailablePlateChangeRoutines = new ObservableCollection<PlateChangeRoutine>
         {
-            new PlateChangeRoutine(
-                Name: "A1 Mini - SwapMod",
-                Description: "Plate change routine for the 'SwapMod' by SwapSystems.",
-                Model: PrinterModel.A1M,
-                GCode: PlateChangeRoutines.A1M_SwapMod
-            ),
-            new PlateChangeRoutine(
-                Name: "A1 Mini - AutoPlateChanger",
-                Description: "Plate change routine for the open-source 'AutoPlateChanger'.",
-                Model: PrinterModel.A1M,
-                GCode: PlateChangeRoutines.A1M_APC
-            )
+            PlateChangeRoutines.A1M_MOD_APC,
+            PlateChangeRoutines.A1M_APC,
+            PlateChangeRoutines.A1M_SwapMod,
         };
 
         // Set defaults
