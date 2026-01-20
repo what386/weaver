@@ -9,11 +9,9 @@ public record PlateChangeRoutine(
 
 public static partial class PlateChangeRoutines
 {
-    public static GCodeRoutine A1M_SwapMod =>
-        new GCodeRoutine(_a1mSwapMod.GCode.Lines);
-
-    public static GCodeRoutine A1M_APC =>
-        new GCodeRoutine(_a1mAPC.GCode.Lines);
+    public static PlateChangeRoutine A1M_SwapMod => _a1mSwapMod;
+    public static PlateChangeRoutine A1M_APC => _a1mAPC;
+    public static PlateChangeRoutine A1M_MOD_APC => _a1mModAPC;
 }
 
 public static partial class PlateChangeRoutines
@@ -64,6 +62,44 @@ public static partial class PlateChangeRoutines
             "G1 Y-4  F6000",
             "G1 Y2.5 F6000",
             "G1 Y-4  F6000",
+        })
+    );
+
+    private static readonly PlateChangeRoutine _a1mModAPC = new(
+        Name: "A1 Mini - Modified APC",
+        Description: "Modified APC routine to enhance reliability.",
+        Model: PrinterModel.A1M,
+        GCode: new GCodeRoutine(new[]
+        {
+            // ==== setup and parking ====
+            "G90",           // Ensure absolute positioning mode
+            "G21",           // Ensure millimeter units
+            "G0 Z180 X-10",  // Raise toolhead and park extruder
+            "G4 P200",       // Pause to settle
+
+            // ==== pull plate off heatbed ====
+            "G1 Y187 F6000", // Align plate with removal hooks
+            "G1 Z185 F800",  // Engage removal hooks under build plate
+            "G1 Y140 F500",  // Lift up the build plate very slowly
+            "G4 P200",       // Pause to settle
+
+            // ==== retrieve new plate ====
+            "G1 Y-6 F6000",  // Move -Y max to hook new build plate
+            "G0 Z175",       // Lower Z to allow removal hooks to disengage
+            "G4 P500",       // Pause to let new plate settle on retrieval hooks
+
+            // ==== align new plate ====
+            "G1 Y178 F6000",  // Bed forward to pull new plate out of magazine
+            "G1 Y186 F200",   // Move very slowly to drop plate to holder
+            "G4 P200",        // Pause to stabilize
+
+            // ==== snap new plate to bed ====
+            "G1 Y-6 F3000",  // Move bed to lay plate on headbed
+            "G1 Y10 F6000",  // Move back to snap plate on heatbed
+            "G1 Y-6 F3000",  // Return
+
+            // ==== cleanup ====
+            "G0 X90 Y90 Z25",  // Move all three axes to resting position
         })
     );
 }
