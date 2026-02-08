@@ -11,13 +11,28 @@
     <converters:TotalWeightConverter x:Key="TotalWeightConverter"/>
     <converters:LogSeverityBrushConverter x:Key="LogSeverityBrushConverter"/>
 
-    <!-- Softer dark palette to avoid harsh pure-black surfaces -->
-    <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#171B22"/>
-    <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#1A1E25"/>
-    <SolidColorBrush x:Key="SystemControlBackgroundAltMediumLowBrush" Color="#202632"/>
-    <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#262E3C"/>
-    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumBrush" Color="#B9C3D3"/>
-    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumLowBrush" Color="#5B677B"/>
+    <!-- Modernized cool-slate palette -->
+    <LinearGradientBrush x:Key="AppWindowBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#0E1522" Offset="0.0"/>
+      <GradientStop Color="#121A29" Offset="0.5"/>
+      <GradientStop Color="#151E2E" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#1A2332"/>
+    <SolidColorBrush x:Key="SystemControlBackgroundAltMediumLowBrush" Color="#202B3C"/>
+    <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#273348"/>
+    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumBrush" Color="#B9C8DF"/>
+    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumLowBrush" Color="#56657D"/>
+
+    <SolidColorBrush x:Key="AppPanelBackgroundBrush" Color="#BF1A2435"/>
+    <SolidColorBrush x:Key="AppPanelBorderBrush" Color="#6A4E607C"/>
+    <SolidColorBrush x:Key="AppControlBackgroundBrush" Color="#2C3A52"/>
+    <SolidColorBrush x:Key="AppControlHoverBrush" Color="#354664"/>
+    <SolidColorBrush x:Key="AppControlPressedBrush" Color="#243349"/>
+    <SolidColorBrush x:Key="AppControlBorderBrush" Color="#67809F"/>
+    <SolidColorBrush x:Key="AppAccentBrush" Color="#4AA3FF"/>
+    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#69B4FF"/>
+    <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#3B91E8"/>
   </Application.Resources>
 
   <Application.DataTemplates>
@@ -28,22 +43,81 @@
 
     <FluentTheme />
 
-    <!-- Custom Button Styles -->
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}"/>
+      <Setter Property="Foreground" Value="#E2ECFA"/>
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Inter"/>
+    </Style>
+
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#E2ECFA"/>
+    </Style>
+
+    <Style Selector="Border.elevated-panel">
+      <Setter Property="Background" Value="{DynamicResource AppPanelBackgroundBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AppPanelBorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BoxShadow" Value="0 10 24 0 #24000000"/>
+    </Style>
+
+    <Style Selector="Border.job-card">
+      <Setter Property="Background" Value="#E6263246"/>
+      <Setter Property="BorderBrush" Value="#7A576A86"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="BoxShadow" Value="0 6 16 0 #26000000"/>
+    </Style>
+
+    <Style Selector="Border.job-card:pointerover">
+      <Setter Property="BorderBrush" Value="#8E7C9CC2"/>
+      <Setter Property="BoxShadow" Value="0 12 26 0 #32000000"/>
     </Style>
 
     <Style Selector="Button">
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="{DynamicResource AppControlBackgroundBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AppControlBorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="#EAF2FF"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppControlHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppControlPressedBrush}"/>
     </Style>
 
     <Style Selector="Button.accent">
-      <Setter Property="Background" Value="#0078D4"/>
+      <Setter Property="Background" Value="{DynamicResource AppAccentBrush}"/>
       <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#79C0FF"/>
+      <Setter Property="BorderThickness" Value="1"/>
     </Style>
+
     <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#106EBE"/>
+      <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.accent:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppAccentPressedBrush}"/>
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="Background" Value="{DynamicResource AppControlBackgroundBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AppControlBorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="#EAF2FF"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="10,0"/>
+    </Style>
+
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}"/>
+      <Setter Property="Background" Value="#30415C"/>
     </Style>
 
   </Application.Styles>

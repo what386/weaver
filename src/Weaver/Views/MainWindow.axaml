@@ -18,6 +18,7 @@
   <Grid RowDefinitions="Auto,*,Auto">
     <!-- Toolbar -->
     <Border Grid.Row="0"
+            Classes="elevated-panel"
             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
             Padding="12" Margin="12,12,12,8"
             BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
@@ -140,6 +141,7 @@
     <Grid Grid.Row="1" ColumnDefinitions="3*,2*" Margin="12,0,12,8">
       <!-- Jobs Grid/List -->
       <Border Grid.Column="0"
+              Classes="elevated-panel"
               BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
               BorderThickness="1"
               CornerRadius="6"
@@ -168,13 +170,6 @@
                   <Run Text="{Binding Jobs.Count}"/>
                   <Run Text=" selected"/>
                 </TextBlock>
-                <TextBlock FontSize="14"
-                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                           VerticalAlignment="Center"
-                           IsVisible="{Binding !!SelectedJobCount}">
-                  <Run Text="Total: "/>
-                  <Run Text="{Binding TotalPrintTime, StringFormat='{}{0:hh\\:mm\\:ss}'}"/>
-                </TextBlock>
               </StackPanel>
             </Grid>
           </Border>
@@ -191,17 +186,13 @@
                   <DataTemplate DataType="models:ThreeMFJob">
                   <!-- Job Card -->
                   <Border Width="240"
+                          Classes="job-card"
                           Margin="6"
                           BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
                           BorderThickness="1"
                           CornerRadius="8"
                           Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                           BoxShadow="0 2 4 0 #15000000">
-                    <Border.Styles>
-                      <Style Selector="Border:pointerover">
-                        <Setter Property="BoxShadow" Value="0 4 8 0 #25000000"/>
-                      </Style>
-                    </Border.Styles>
                     <Border.ContextMenu>
                       <ContextMenu>
                         <MenuItem Header="Move Up"
@@ -268,24 +259,26 @@
                       <Border Grid.Row="1"
                               Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
                               Padding="12,10">
-                        <TextBlock Text="{Binding PlateName}"
-                                   FontWeight="Bold"
-                                   FontSize="14"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding PlateName}"
-                                   VerticalAlignment="Center"/>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                          <TextBlock Grid.Column="0"
+                                     Text="{Binding PlateName}"
+                                     FontWeight="Bold"
+                                     FontSize="14"
+                                     TextTrimming="CharacterEllipsis"
+                                     ToolTip.Tip="{Binding PlateName}"
+                                     VerticalAlignment="Center"/>
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding PrintTime, StringFormat='{}{0:hh\\:mm\\:ss}'}"
+                                     FontSize="12"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Right"/>
+                        </Grid>
                       </Border>
                       <!-- Metadata -->
                       <Border Grid.Row="2" Padding="12,8">
-                        <StackPanel Spacing="8">
-                          <!-- Print Time -->
-                          <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="⏱️" FontSize="14"/>
-                            <TextBlock FontSize="13"
-                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}">
-                              <Run Text="{Binding PrintTime, StringFormat='{}{0:hh\\:mm\\:ss}'}"/>
-                            </TextBlock>
-                          </StackPanel>
+                        <StackPanel Spacing="6">
                           <!-- Weight with Filament Swatches -->
                           <Grid ColumnDefinitions="Auto,*">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
@@ -408,6 +401,7 @@
       </Border>
       <!-- Logs Panel -->
       <Border Grid.Column="1"
+              Classes="elevated-panel"
               BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
               BorderThickness="1"
               CornerRadius="6"

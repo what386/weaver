@@ -278,30 +278,31 @@ public sealed class GCodeCompiler
             }
         }
 
-        // Second check: if in printing phase, ensure coordinates are within actual printable bed
-        if (inPrintingPhase && !printer.PrintableBed.Contains(x, y, z))
+        // Second check: if in printing phase, use real bed bounds for warnings.
+        // Bambu workflows can use positions outside the printable area (wiper/cutter).
+        if (inPrintingPhase && !printer.RealBed.Contains(x, y, z))
         {
-            if (x.HasValue && (x.Value < 0 || x.Value > printer.PrintableBed.Width))
+            if (x.HasValue && (x.Value < printer.RealBed.MinX || x.Value > printer.RealBed.MaxX))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move X position {x.Value:F2} outside printable bed width (0-{printer.PrintableBed.Width})",
+                    $"[{jobName}] Print move X position {x.Value:F2} outside real bed bounds ({printer.RealBed.MinX:F0}-{printer.RealBed.MaxX:F0})",
                     LineNumber: lineNumber
                 ));
             }
-            if (y.HasValue && (y.Value < 0 || y.Value > printer.PrintableBed.Length))
+            if (y.HasValue && (y.Value < printer.RealBed.MinY || y.Value > printer.RealBed.MaxY))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move Y position {y.Value:F2} outside printable bed length (0-{printer.PrintableBed.Length})",
+                    $"[{jobName}] Print move Y position {y.Value:F2} outside real bed bounds ({printer.RealBed.MinY:F0}-{printer.RealBed.MaxY:F0})",
                     LineNumber: lineNumber
                 ));
             }
-            if (z.HasValue && (z.Value < 0 || z.Value > printer.PrintableBed.Height))
+            if (z.HasValue && (z.Value < printer.RealBed.MinZ || z.Value > printer.RealBed.MaxZ))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move Z position {z.Value:F2} outside printable bed height (0-{printer.PrintableBed.Height})",
+                    $"[{jobName}] Print move Z position {z.Value:F2} outside real bed bounds ({printer.RealBed.MinZ:F0}-{printer.RealBed.MaxZ:F0})",
                     LineNumber: lineNumber
                 ));
             }
