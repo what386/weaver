@@ -26,33 +26,46 @@
       <Grid ColumnDefinitions="*,Auto">
         <!-- Left: Action Buttons -->
         <StackPanel Grid.Column="0" Orientation="Horizontal"
-                    HorizontalAlignment="Left" Spacing="8">
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="8">
           <Button Command="{Binding LoadFilesCommand}"
                   IsEnabled="{Binding !IsBusy}"
-                  Padding="12,6"
+                  Height="34"
+                  Padding="12,0"
                   CornerRadius="4">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="📁" FontSize="16"/>
-              <TextBlock Text="Load Files"/>
+              <TextBlock Text="📁" FontSize="16" VerticalAlignment="Center"/>
+              <TextBlock Text="Load Files" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           <Button Command="{Binding CompileJobsCommand}"
-                  IsEnabled="{Binding !IsBusy}"
-                  Padding="12,6"
+                  ToolTip.Tip="{Binding CompileJobsToolTip}"
+                  Height="34"
+                  Padding="12,0"
+                  CornerRadius="4">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="⚙️" FontSize="16" VerticalAlignment="Center"/>
+              <TextBlock Text="Compile" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding ExportCompiled3MFCommand}"
+                  ToolTip.Tip="{Binding Export3MFToolTip}"
+                  Height="34"
+                  Padding="12,0"
                   CornerRadius="4"
                   Classes="accent">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="⚙️" FontSize="16"/>
-              <TextBlock Text="Compile Jobs"/>
+              <TextBlock Text="💾" FontSize="16" VerticalAlignment="Center"/>
+              <TextBlock Text="Export 3MF" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           <Button Command="{Binding ClearJobsCommand}"
                   IsEnabled="{Binding !IsBusy}"
-                  Padding="12,6"
+                  Height="34"
+                  Padding="12,0"
                   CornerRadius="4">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="🗑️" FontSize="16"/>
-              <TextBlock Text="Clear All"/>
+              <TextBlock Text="🗑️" FontSize="16" VerticalAlignment="Center"/>
+              <TextBlock Text="Clear All" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           <Separator Width="1" Height="24"
@@ -61,29 +74,33 @@
           <!-- Selection Controls -->
           <Button Command="{Binding SelectAllJobsCommand}"
                   IsEnabled="{Binding !IsBusy}"
-                  Padding="8,4"
+                  Height="30"
+                  Padding="8,0"
                   CornerRadius="4"
                   FontSize="11">
             <TextBlock Text="Select All"/>
           </Button>
           <Button Command="{Binding DeselectAllJobsCommand}"
                   IsEnabled="{Binding !IsBusy}"
-                  Padding="8,4"
+                  Height="30"
+                  Padding="8,0"
                   CornerRadius="4"
                   FontSize="11">
             <TextBlock Text="Deselect All"/>
           </Button>
         </StackPanel>
         <!-- Right: Settings -->
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="15">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="15">
           <!-- Printer Selection -->
-          <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
             <TextBlock Text="🖨️" FontSize="18" VerticalAlignment="Center"/>
             <TextBlock Text="Printer:" VerticalAlignment="Center" FontWeight="SemiBold"/>
             <ComboBox ItemsSource="{Binding AvailablePrinters}"
                       SelectedItem="{Binding SelectedPrinter}"
                       IsEnabled="{Binding !IsBusy}"
                       MinWidth="180"
+                      Height="34"
+                      VerticalAlignment="Center"
                       CornerRadius="4">
               <ComboBox.ItemTemplate>
                 <DataTemplate>
@@ -93,13 +110,15 @@
             </ComboBox>
           </StackPanel>
           <!-- Plate Change Routine Selection -->
-          <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
             <TextBlock Text="🔄" FontSize="18" VerticalAlignment="Center"/>
             <TextBlock Text="Routine:" VerticalAlignment="Center" FontWeight="SemiBold"/>
             <ComboBox ItemsSource="{Binding AvailablePlateChangeRoutines}"
                       SelectedItem="{Binding SelectedPlateChangeRoutine}"
                       IsEnabled="{Binding !IsBusy}"
                       MinWidth="220"
+                      Height="34"
+                      VerticalAlignment="Center"
                       CornerRadius="4">
               <ComboBox.ItemTemplate>
                 <DataTemplate>
@@ -160,15 +179,16 @@
             </Grid>
           </Border>
           <!-- Jobs Cards -->
-          <ScrollViewer Grid.Row="1" Padding="12">
-            <ItemsControl ItemsSource="{Binding Jobs}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel Orientation="Horizontal"/>
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="models:ThreeMFJob">
+          <Grid Grid.Row="1">
+            <ScrollViewer Padding="12,12,12,44" IsVisible="{Binding HasJobs}">
+              <ItemsControl ItemsSource="{Binding Jobs}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal"/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="models:ThreeMFJob">
                   <!-- Job Card -->
                   <Border Width="240"
                           Margin="6"
@@ -208,7 +228,7 @@
                         </MenuItem>
                       </ContextMenu>
                     </Border.ContextMenu>
-                    <Grid RowDefinitions="160,Auto,Auto,Auto">
+                    <Grid RowDefinitions="160,Auto,Auto,Auto,Auto">
                       <!-- Preview Image -->
                       <Border Grid.Row="0"
                               Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
@@ -301,8 +321,32 @@
                           </Grid>
                         </StackPanel>
                       </Border>
-                      <!-- Actions -->
+                      <!-- Progress -->
                       <Border Grid.Row="3"
+                              Padding="10,6"
+                              Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                              BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                              BorderThickness="0,1,0,0">
+                        <StackPanel Spacing="4">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding ProgressStage}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding ProgressDetail}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                          </Grid>
+                          <ProgressBar Minimum="0"
+                                       Maximum="100"
+                                       Value="{Binding ProgressPercent}"
+                                       Height="4"
+                                       CornerRadius="2"/>
+                        </StackPanel>
+                      </Border>
+                      <!-- Actions -->
+                      <Border Grid.Row="4"
                               Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
                               Padding="8"
                               BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
@@ -314,8 +358,7 @@
                                     Content="Include in compile"
                                     VerticalAlignment="Center"
                                     Margin="4,0,0,0"
-                                    FontSize="12"
-                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RefreshSelectionStatsCommand}"/>
+                                    FontSize="12"/>
                           <!-- Remove button on right -->
                           <Button Grid.Column="1"
                                   Content="Remove"
@@ -328,10 +371,39 @@
                       </Border>
                     </Grid>
                   </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Border IsVisible="{Binding !HasJobs}"
+                    Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+                    Padding="28"
+                    Margin="12"
+                    CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                    BorderThickness="1">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                <TextBlock Text="📦" FontSize="40" HorizontalAlignment="Center"/>
+                <TextBlock Text="No print jobs loaded"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Drag and drop .3mf or .gcode files here, or use Load Files."
+                           FontSize="13"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                           HorizontalAlignment="Center"/>
+                <Button Command="{Binding LoadFilesCommand}"
+                        HorizontalAlignment="Center"
+                        Padding="12,6"
+                        CornerRadius="4">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="📁"/>
+                    <TextBlock Text="Load Files"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+          </Grid>
         </Grid>
       </Border>
       <!-- Logs Panel -->
@@ -349,30 +421,67 @@
                   Padding="16,12"
                   BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
                   BorderThickness="0,0,0,1">
-            <TextBlock Text="Activity Log"
-                       FontSize="18"
-                       FontWeight="Bold"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="Activity Log"
+                         FontSize="18"
+                         FontWeight="Bold"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding Logs.Count, StringFormat='{}{0} entries'}"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                <Button Content="Clear Log"
+                        Command="{Binding ClearLogsCommand}"
+                        IsEnabled="{Binding HasLogs}"
+                        Padding="8,4"
+                        FontSize="11"
+                        CornerRadius="4"/>
+              </StackPanel>
+            </Grid>
           </Border>
           <!-- Log Entries -->
-          <ScrollViewer Grid.Row="1" Padding="12">
-            <ItemsControl ItemsSource="{Binding Logs}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Padding="8,6"
-                          Margin="0,2"
-                          Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
-                          CornerRadius="4"
-                          BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
-                          BorderThickness="1">
-                    <TextBlock Text="{Binding}"
-                               FontFamily="Consolas,Courier New"
-                               FontSize="11"
-                               TextWrapping="Wrap"/>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
+          <Grid Grid.Row="1">
+            <ScrollViewer Padding="12" IsVisible="{Binding HasLogs}">
+              <ItemsControl ItemsSource="{Binding Logs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="8,6"
+                            Margin="0,2"
+                            Background="{Binding ., Converter={StaticResource LogSeverityBrushConverter}, ConverterParameter=Background}"
+                            CornerRadius="4"
+                            BorderBrush="{Binding ., Converter={StaticResource LogSeverityBrushConverter}, ConverterParameter=Border}"
+                            BorderThickness="1">
+                      <TextBlock Text="{Binding}"
+                                 Foreground="{Binding ., Converter={StaticResource LogSeverityBrushConverter}}"
+                                 FontFamily="Consolas,Courier New"
+                                 FontSize="11"
+                                 TextWrapping="Wrap"/>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Border IsVisible="{Binding !HasLogs}"
+                    Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+                    Padding="24"
+                    Margin="12"
+                    CornerRadius="10"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                    BorderThickness="1">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                <TextBlock Text="📝" FontSize="32" HorizontalAlignment="Center"/>
+                <TextBlock Text="No activity yet"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Load files or compile jobs to see detailed activity logs."
+                           FontSize="12"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                           HorizontalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </Grid>
         </Grid>
       </Border>
     </Grid>
@@ -389,14 +498,38 @@
                    FontSize="13"/>
         <StackPanel Grid.Column="1"
                     Orientation="Horizontal"
-                    Spacing="12">
+                    Spacing="12"
+                    VerticalAlignment="Center">
           <ProgressBar IsIndeterminate="{Binding IsBusy}"
                        Width="120"
                        Height="6"
                        CornerRadius="3"
+                       VerticalAlignment="Center"
                        IsVisible="{Binding IsBusy}"/>
         </StackPanel>
       </Grid>
+    </Border>
+    <Border IsVisible="{Binding IsDragOver}"
+            IsHitTestVisible="False"
+            Grid.RowSpan="3"
+            Margin="10"
+            BorderThickness="3"
+            CornerRadius="10"
+            BorderBrush="#AA3A95FF"
+            Background="#223A95FF"
+            ZIndex="1000">
+      <StackPanel HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Spacing="10">
+        <TextBlock Text="📥" FontSize="56" HorizontalAlignment="Center"/>
+        <TextBlock Text="Drop files to load"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"/>
+        <TextBlock Text=".3mf and .gcode are supported"
+                   FontSize="14"
+                   HorizontalAlignment="Center"/>
+      </StackPanel>
     </Border>
   </Grid>
 </Window>

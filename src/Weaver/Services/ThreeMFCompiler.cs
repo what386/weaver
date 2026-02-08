@@ -3,29 +3,19 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
-using Weaver.Models;
 
 namespace Weaver.Services;
 
 public sealed class ThreeMFCompiler
 {
     /// <summary>
-    /// Creates a new 3MF file by copying the source and replacing the G-code.
+    /// Creates a new 3MF file by copying a template and replacing the G-code.
     /// </summary>
     public byte[] CompileMultiJob(
         string compiledGCode,
-        ThreeMFJob[] jobs)
+        byte[] template3MF)
     {
-        // Use the first job's source 3MF as the template
-        var source3MF = jobs[0].Source3MFFile;
-
-        if (source3MF == null)
-        {
-            throw new InvalidOperationException(
-                "First job must be from a 3MF file (not standalone G-code)");
-        }
-
-        return InjectGCode(source3MF, compiledGCode);
+        return InjectGCode(template3MF, compiledGCode);
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Weaver.ViewModels;
 
 namespace Weaver.Views;
@@ -20,12 +21,15 @@ public partial class MainWindow : Window
         // Enable drag and drop
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DragLeaveEvent, OnDragLeave);
     }
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm)
             return;
+
+        vm.IsDragOver = false;
 
         var files = e.DataTransfer.TryGetFiles();
         if (files != null)
@@ -41,6 +45,11 @@ public partial class MainWindow : Window
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         // Only allow file drops
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.IsDragOver = e.DataTransfer.TryGetFiles() != null;
+        }
+
         if (e.DataTransfer.TryGetFiles() != null)
         {
             e.DragEffects = DragDropEffects.Copy;
@@ -48,6 +57,14 @@ public partial class MainWindow : Window
         else
         {
             e.DragEffects = DragDropEffects.None;
+        }
+    }
+
+    private void OnDragLeave(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.IsDragOver = false;
         }
     }
 }

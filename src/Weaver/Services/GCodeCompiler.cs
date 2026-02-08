@@ -19,7 +19,8 @@ public sealed class GCodeCompiler
     public CompileResult Compile(
         IEnumerable<ThreeMFJob> jobs,
         Printer printer,
-        PlateChangeRoutine? routine)
+        PlateChangeRoutine? routine,
+        Action<CompileProgress>? progress = null)
     {
         var diagnostics = new List<CompileDiagnostic>();
         var sb = new StringBuilder();
@@ -37,6 +38,15 @@ public sealed class GCodeCompiler
         {
             var job = jobList[jobIndex];
             var isLastJob = jobIndex == jobList.Count - 1;
+            var oneBasedIndex = jobIndex + 1;
+
+            progress?.Invoke(new CompileProgress(
+                oneBasedIndex,
+                jobList.Count,
+                "Validating",
+                job.PlateName,
+                0
+            ));
 
             sb.AppendLine($"; WEAVER: Start of Job {jobIndex + 1}/{jobList.Count}: '{job.PlateName}'");
             sb.AppendLine($"; WEAVER: Print Time: {job.PrintTime:hh\\:mm\\:ss}");
@@ -87,6 +97,14 @@ public sealed class GCodeCompiler
             sb.AppendLine();
             sb.AppendLine($"; WEAVER: End of Job {jobIndex + 1}/{jobList.Count}: '{job.PlateName}'");
             sb.AppendLine();
+
+            progress?.Invoke(new CompileProgress(
+                oneBasedIndex,
+                jobList.Count,
+                "Compiled",
+                job.PlateName,
+                100
+            ));
         }
 
         // Footer
@@ -228,62 +246,62 @@ public sealed class GCodeCompiler
         var y = ExtractAxisValue(line, 'Y');
         var z = ExtractAxisValue(line, 'Z');
 
-        // Use printer's embedded extended bed size
-        var extendedBounds = printer.ExtendedBed;
+        // Use printer's explicit real machine bounds (absolute axis limits)
+        var realBounds = printer.RealBed;
 
-        // First check: ensure coordinates are within extended bounds (including parking positions)
-        if (!extendedBounds.Contains(x, y, z))
+        // First check: ensure coordinates are within real bounds (including parking and routine moves)
+        if (!realBounds.Contains(x, y, z))
         {
-            if (x.HasValue && (x.Value < extendedBounds.MinX || x.Value > extendedBounds.MaxX))
+            if (x.HasValue && (x.Value < realBounds.MinX || x.Value > realBounds.MaxX))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Error,
-                    $"[{jobName}] X position {x.Value:F2} is outside safe bounds ({extendedBounds.MinX:F0} to {extendedBounds.MaxX:F0})",
+                    $"[{jobName}] X position {x.Value:F2} is outside real bed bounds ({realBounds.MinX:F0} to {realBounds.MaxX:F0})",
                     LineNumber: lineNumber
                 ));
             }
-            if (y.HasValue && (y.Value < extendedBounds.MinY || y.Value > extendedBounds.MaxY))
+            if (y.HasValue && (y.Value < realBounds.MinY || y.Value > realBounds.MaxY))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Error,
-                    $"[{jobName}] Y position {y.Value:F2} is outside safe bounds ({extendedBounds.MinY:F0} to {extendedBounds.MaxY:F0})",
+                    $"[{jobName}] Y position {y.Value:F2} is outside real bed bounds ({realBounds.MinY:F0} to {realBounds.MaxY:F0})",
                     LineNumber: lineNumber
                 ));
             }
-            if (z.HasValue && (z.Value < extendedBounds.MinZ || z.Value > extendedBounds.MaxZ))
+            if (z.HasValue && (z.Value < realBounds.MinZ || z.Value > realBounds.MaxZ))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Error,
-                    $"[{jobName}] Z position {z.Value:F2} is outside safe bounds ({extendedBounds.MinZ:F0} to {extendedBounds.MaxZ:F0})",
+                    $"[{jobName}] Z position {z.Value:F2} is outside real bed bounds ({realBounds.MinZ:F0} to {realBounds.MaxZ:F0})",
                     LineNumber: lineNumber
                 ));
             }
         }
 
         // Second check: if in printing phase, ensure coordinates are within actual printable bed
-        if (inPrintingPhase && !printer.PrintableBedSize.Contains(x, y, z))
+        if (inPrintingPhase && !printer.PrintableBed.Contains(x, y, z))
         {
-            if (x.HasValue && (x.Value < 0 || x.Value > printer.PrintableBedSize.Width))
+            if (x.HasValue && (x.Value < 0 || x.Value > printer.PrintableBed.Width))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move X position {x.Value:F2} outside printable bed width (0-{printer.PrintableBedSize.Width})",
+                    $"[{jobName}] Print move X position {x.Value:F2} outside printable bed width (0-{printer.PrintableBed.Width})",
                     LineNumber: lineNumber
                 ));
             }
-            if (y.HasValue && (y.Value < 0 || y.Value > printer.PrintableBedSize.Length))
+            if (y.HasValue && (y.Value < 0 || y.Value > printer.PrintableBed.Length))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move Y position {y.Value:F2} outside printable bed length (0-{printer.PrintableBedSize.Length})",
+                    $"[{jobName}] Print move Y position {y.Value:F2} outside printable bed length (0-{printer.PrintableBed.Length})",
                     LineNumber: lineNumber
                 ));
             }
-            if (z.HasValue && (z.Value < 0 || z.Value > printer.PrintableBedSize.Height))
+            if (z.HasValue && (z.Value < 0 || z.Value > printer.PrintableBed.Height))
             {
                 diagnostics.Add(new CompileDiagnostic(
                     DiagnosticSeverity.Warning,
-                    $"[{jobName}] Print move Z position {z.Value:F2} outside printable bed height (0-{printer.PrintableBedSize.Height})",
+                    $"[{jobName}] Print move Z position {z.Value:F2} outside printable bed height (0-{printer.PrintableBed.Height})",
                     LineNumber: lineNumber
                 ));
             }
@@ -365,3 +383,10 @@ public sealed record CompileDiagnostic(
             ? $"[{Severity}] Line {LineNumber}: {Message}"
             : $"[{Severity}] {Message}";
 }
+
+public sealed record CompileProgress(
+    int JobIndex,
+    int TotalJobs,
+    string Stage,
+    string PlateName,
+    double PercentComplete);

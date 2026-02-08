@@ -41,7 +41,9 @@ public sealed record FileLoadDiagnostic(
 
 public interface IFileService
 {
-    Task<FileLoadResult?> LoadFilesAsync(Window parentWindow);
+    Task<FileLoadResult?> LoadFilesAsync(
+        Window parentWindow,
+        Action<FileLoadProgress>? progress = null);
     Task<FileLoadResult?> LoadFileFromPathAsync(string path);
     Task<bool> Save3MFAsync(Window parentWindow, byte[] content, string suggestedFileName);
 }
@@ -57,7 +59,9 @@ public sealed class FileService : IFileService
         _parser = parser;
     }
 
-    public async Task<FileLoadResult?> LoadFilesAsync(Window parentWindow)
+    public async Task<FileLoadResult?> LoadFilesAsync(
+        Window parentWindow,
+        Action<FileLoadProgress>? progress = null)
     {
         var storageProvider = parentWindow.StorageProvider;
         if (!storageProvider.CanOpen)
@@ -81,7 +85,7 @@ public sealed class FileService : IFileService
         if (files == null || files.Count == 0)
             return null;
 
-        return await ProcessFilesAsync(files);
+        return await ProcessFilesAsync(files, progress);
     }
 
     public async Task<FileLoadResult?> LoadFileFromPathAsync(string path)
@@ -192,15 +196,27 @@ public sealed class FileService : IFileService
         }
     }
 
-    private async Task<FileLoadResult> ProcessFilesAsync(IReadOnlyList<IStorageFile> files)
+    private async Task<FileLoadResult> ProcessFilesAsync(
+        IReadOnlyList<IStorageFile> files,
+        Action<FileLoadProgress>? progress)
     {
         var jobs = new List<ThreeMFJob>();
         var diagnostics = new List<FileLoadDiagnostic>();
+        var totalFiles = files.Count;
 
-        foreach (var file in files)
+        for (var index = 0; index < files.Count; index++)
         {
+            var file = files[index];
             var fileName = file.Name;
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            var processedCount = index + 1;
+
+            progress?.Invoke(new FileLoadProgress(
+                Stage: "Loading file",
+                FileName: fileName,
+                ProcessedFiles: processedCount,
+                TotalFiles: totalFiles
+            ));
 
             try
             {
@@ -335,3 +351,9 @@ public sealed class FileService : IFileService
         };
     }
 }
+
+public sealed record FileLoadProgress(
+    string Stage,
+    string FileName,
+    int ProcessedFiles,
+    int TotalFiles);

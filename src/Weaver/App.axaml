@@ -9,6 +9,15 @@
     <converters:Base64ToImageConverter x:Key="Base64ToImageConverter"/>
     <converters:HexToColorConverter x:Key="HexToColorConverter"/>
     <converters:TotalWeightConverter x:Key="TotalWeightConverter"/>
+    <converters:LogSeverityBrushConverter x:Key="LogSeverityBrushConverter"/>
+
+    <!-- Softer dark palette to avoid harsh pure-black surfaces -->
+    <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#171B22"/>
+    <SolidColorBrush x:Key="SystemControlBackgroundBaseLowBrush" Color="#1A1E25"/>
+    <SolidColorBrush x:Key="SystemControlBackgroundAltMediumLowBrush" Color="#202632"/>
+    <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#262E3C"/>
+    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumBrush" Color="#B9C3D3"/>
+    <SolidColorBrush x:Key="SystemControlForegroundBaseMediumLowBrush" Color="#5B677B"/>
   </Application.Resources>
 
   <Application.DataTemplates>
@@ -20,6 +29,15 @@
     <FluentTheme />
 
     <!-- Custom Button Styles -->
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource AppWindowBackgroundBrush}"/>
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
     <Style Selector="Button.accent">
       <Setter Property="Background" Value="#0078D4"/>
       <Setter Property="Foreground" Value="White"/>

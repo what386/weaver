@@ -5,8 +5,8 @@ using System;
 public record Printer(
     string DisplayName,
     PrinterModel Model,
-    BedSize PrintableBedSize,
-    ExtendedBedSize ExtendedBed,      // <- embedded directly
+    BedSize PrintableBed,
+    RealBedBounds RealBed,
     string PrintFinishedMarker,
     double MaxBedTemp,
     double MaxNozzleTemp,
@@ -39,7 +39,7 @@ public record BedSize(
     public (double Min, double Max) GetZBounds() => (0, Height);
 }
 
-public record ExtendedBedSize(
+public record RealBedBounds(
     double MinX,
     double MaxX,
     double MinY,
@@ -58,17 +58,6 @@ public record ExtendedBedSize(
             return false;
         return true;
     }
-
-    // Create from a standard BedSize plus optional margin
-    public static ExtendedBedSize FromBedSize(BedSize bed, double margin = 0)
-        => new ExtendedBedSize(
-            MinX: -margin,
-            MaxX: bed.Width + margin,
-            MinY: -margin,
-            MaxY: bed.Length + margin,
-            MinZ: -margin,
-            MaxZ: bed.Height + margin
-        );
 }
 
 public enum PrinterModel
@@ -84,8 +73,13 @@ public static class Printers
     public static readonly Printer A1 = new(
         "Bambu Lab A1",
         PrinterModel.A1,
-        PrintableBedSize: new BedSize(256, 256, 256),
-        ExtendedBed: ExtendedBedSize.FromBedSize(new BedSize(256, 256, 256), margin: 20),
+        PrintableBed: new BedSize(256, 256, 256),
+        // Real machine envelope for validation of non-print travel and routines.
+        RealBed: new RealBedBounds(
+            MinX: -20, MaxX: 276,
+            MinY: -20, MaxY: 276,
+            MinZ: -5,  MaxZ: 276
+        ),
         PrintFinishedMarker: ";=====printer finish  sound=========",
         MaxBedTemp: 100,
         MaxNozzleTemp: 300,
@@ -95,10 +89,10 @@ public static class Printers
     public static readonly Printer A1M = new(
         "Bambu Lab A1 Mini",
         PrinterModel.A1M,
-        PrintableBedSize: new BedSize(180, 180, 180),
-        ExtendedBed: new ExtendedBedSize(
-            MinX: -30, MaxX: 190,
-            MinY: -20, MaxY: 190,
+        PrintableBed: new BedSize(180, 180, 180),
+        RealBed: new RealBedBounds(
+            MinX: -30, MaxX: 195,
+            MinY: -20, MaxY: 195,
             MinZ: -5,  MaxZ: 185
         ),
         PrintFinishedMarker: ";=====printer finish  sound=========",
@@ -107,4 +101,3 @@ public static class Printers
         HasAMS: false
     );
 }
-
