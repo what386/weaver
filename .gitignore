@@ -1,4 +1,7 @@
-src/Weaver/bin
-src/Weaver/obj
+src/*/bin
+src/*/obj
+tests/*/bin
+tests/*/obj
+
 publish/
 dist/
