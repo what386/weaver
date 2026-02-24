@@ -1,0 +1,15 @@
+[
+  {
+    "change": {
+      "description": "Add automated tests for parser/compiler and 3MF round-trip behavior",
+      "priority": "High",
+      "tags": [
+        "test",
+        "feature"
+      ],
+      "commit": null,
+      "completed_at": "2026-02-24T18:02:18.792567786Z"
+    },
+    "version": null
+  }
+]
