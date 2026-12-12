@@ -47,6 +47,14 @@ dotnet run --project src/Weaver/Weaver.csproj
 - At least one selected job must come from a `.3mf` file.
   Weaver uses that `.3mf` as the export template.
 
+## Development
+
+Install the .NET 10 SDK and `just`, then run `just` to list the available recipes. Use `just build`, `just test`, and `just lint` for local checks, or `just run` to launch Weaver.
+
+For a local release archive, run `just publish linux-x64` followed by `just package linux-x64`. The archive is written to `dist/`.
+
+GitHub Actions builds and tests on Linux, macOS, and Windows. To release a version, add its section to `CHANGELOG.md` with a heading such as `## [0.1.0]` and push the matching `v0.1.0` tag. The release workflow packages self-contained builds for Linux, macOS, and Windows and attaches checksums.
+
 ## Supported Hardware
 
 ### Printers

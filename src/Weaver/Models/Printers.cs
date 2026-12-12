@@ -78,7 +78,7 @@ public static class Printers
         RealBed: new RealBedBounds(
             MinX: -20, MaxX: 276,
             MinY: -20, MaxY: 276,
-            MinZ: -5,  MaxZ: 276
+            MinZ: -5, MaxZ: 276
         ),
         PrintFinishedMarker: ";=====printer finish  sound=========",
         MaxBedTemp: 100,
@@ -93,7 +93,7 @@ public static class Printers
         RealBed: new RealBedBounds(
             MinX: -30, MaxX: 195,
             MinY: -20, MaxY: 195,
-            MinZ: -5,  MaxZ: 185
+            MinZ: -5, MaxZ: 185
         ),
         PrintFinishedMarker: ";=====printer finish  sound=========",
         MaxBedTemp: 100,

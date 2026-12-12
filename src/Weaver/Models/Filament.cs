@@ -16,7 +16,8 @@ public record Filament(
     double CostPerKg,
     double WeightGrams,
     FilamentKind FilamentKind
-) {
+)
+{
     public static FilamentKind ParseKind(string value) =>
         FilamentKind.TryParse<FilamentKind>(value, ignoreCase: true, out var result)
             ? result

@@ -1,7 +1,6 @@
-src/*/bin
-src/*/obj
-tests/*/bin
-tests/*/obj
+**/bin/
+**/obj/
+TestResults/
 
 publish/
 dist/

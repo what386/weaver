@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64, win-arm64]
+    env:
+      RUNTIME: ${{ matrix.rid }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish and package
+        run: |
+          dotnet publish src/Weaver/Weaver.csproj \
+            --configuration Release \
+            --runtime "$RUNTIME" \
+            --self-contained \
+            -p:Version="${GITHUB_REF_NAME#v}" \
+            --output "publish/$RUNTIME"
+          bash scripts/package.sh "$RUNTIME"
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: Weaver-${{ matrix.rid }}
+          path: dist/Weaver-${{ matrix.rid }}.*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Weaver-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: dist
+        run: sha256sum Weaver-* > SHA256SUMS.txt
+
+      - name: Read changelog for this tag
+        run: bash scripts/changelog_for_tag.bash "$GITHUB_REF_NAME" > release-notes.md
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          body_path: release-notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
