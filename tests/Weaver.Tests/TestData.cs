@@ -82,7 +82,7 @@ internal static class TestData
         return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
     }
 
-    private static void WriteText(ZipArchive zip, string path, string content)
+    public static void WriteText(ZipArchive zip, string path, string content)
     {
         var entry = zip.CreateEntry(path, CompressionLevel.Optimal);
         using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);

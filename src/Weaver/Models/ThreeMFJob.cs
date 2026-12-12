@@ -15,6 +15,8 @@ public record ThreeMFJob(
     byte[]? Source3MFFile  // The original 3MF file bytes (null for standalone .gcode)
 ) : INotifyPropertyChanged
 {
+    public string? SourceGCodePath { get; init; }
+
     private bool _isSelected = true;
     private bool _isProcessing;
     private string _progressStage = "Ready";

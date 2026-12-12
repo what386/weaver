@@ -199,7 +199,10 @@ public sealed class ThreeMFExtractor
             PrintTime: metadata.PrintTime,
             ModelImage: thumbnail ?? metadata.ModelImage,
             Source3MFFile: source3MFData  // Store the original 3MF for later use
-        );
+        )
+        {
+            SourceGCodePath = gcodeEntry.FullName
+        };
     }
 
     private async Task<Printer> ExtractPrinterInfo(

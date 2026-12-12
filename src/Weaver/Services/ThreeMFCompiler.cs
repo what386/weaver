@@ -9,62 +9,47 @@ namespace Weaver.Services;
 public sealed class ThreeMFCompiler
 {
     /// <summary>
-    /// Creates a new 3MF file by copying a template and replacing the G-code.
+    /// Copies a template and replaces the G-code for the selected plate at its existing archive path.
     /// </summary>
     public byte[] CompileMultiJob(
         string compiledGCode,
-        byte[] template3MF)
+        byte[] template3MF,
+        string gcodePath)
     {
-        return InjectGCode(template3MF, compiledGCode);
-    }
-
-    /// <summary>
-    /// Creates a copy of the source 3MF and replaces plate_1.gcode with new content.
-    /// </summary>
-    private byte[] InjectGCode(byte[] source3MF, string newGCode)
-    {
-        using var sourceStream = new MemoryStream(source3MF);
+        using var sourceStream = new MemoryStream(template3MF);
         using var outputStream = new MemoryStream();
+        var checksumPath = gcodePath + ".md5";
+        var gcodeBytes = Encoding.UTF8.GetBytes(compiledGCode);
 
         using (var sourceArchive = new ZipArchive(sourceStream, ZipArchiveMode.Read))
         using (var outputArchive = new ZipArchive(outputStream, ZipArchiveMode.Create, true))
         {
-            // Copy all entries except G-code and its MD5
+            if (sourceArchive.GetEntry(gcodePath) == null)
+                throw new InvalidDataException($"Template G-code entry '{gcodePath}' was not found.");
+
             foreach (var entry in sourceArchive.Entries)
             {
-                if (entry.FullName == "Metadata/plate_1.gcode" ||
-                    entry.FullName == "Metadata/plate_1.gcode.md5")
-                {
-                    continue; // Skip - we'll replace these
-                }
+                if (entry.FullName == gcodePath || entry.FullName == checksumPath)
+                    continue;
 
-                // Copy entry as-is
                 var newEntry = outputArchive.CreateEntry(entry.FullName, CompressionLevel.Optimal);
                 using var sourceEntryStream = entry.Open();
                 using var newEntryStream = newEntry.Open();
                 sourceEntryStream.CopyTo(newEntryStream);
             }
 
-            // Add our compiled G-code
-            AddTextEntry(outputArchive, "Metadata/plate_1.gcode", newGCode);
-            AddTextEntry(outputArchive, "Metadata/plate_1.gcode.md5", ComputeMd5(newGCode));
+            AddEntry(outputArchive, gcodePath, gcodeBytes);
+            var checksum = Convert.ToHexString(MD5.HashData(gcodeBytes));
+            AddEntry(outputArchive, checksumPath, Encoding.ASCII.GetBytes(checksum));
         }
 
         return outputStream.ToArray();
     }
 
-    private void AddTextEntry(ZipArchive archive, string path, string content)
+    private static void AddEntry(ZipArchive archive, string path, byte[] content)
     {
         var entry = archive.CreateEntry(path, CompressionLevel.Optimal);
-        using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);
-        writer.Write(content);
-    }
-
-    private string ComputeMd5(string content)
-    {
-        using var md5 = MD5.Create();
-        var bytes = Encoding.UTF8.GetBytes(content);
-        var hash = md5.ComputeHash(bytes);
-        return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+        using var stream = entry.Open();
+        stream.Write(content);
     }
 }

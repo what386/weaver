@@ -19,7 +19,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly GCodeCompiler _compiler;
     private readonly ThreeMFCompiler _threeMFCompiler;
     private string? _compiledGCode;
-    private byte[]? _compiledTemplate3MF;
+    private (byte[] Archive, string GCodePath)? _compiledTemplate3MF;
     private string? _compiledSuggestedFileName;
     private IReadOnlyList<ThreeMFJob> _compiledJobs = Array.Empty<ThreeMFJob>();
 
@@ -208,7 +208,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         var templateJob = selectedJobs.FirstOrDefault(j => j.Source3MFFile != null);
-        if (templateJob?.Source3MFFile == null)
+        if (templateJob?.Source3MFFile == null || templateJob.SourceGCodePath == null)
         {
             AddLog("✗ At least one selected job must come from a 3MF file");
             AddLog("  A selected 3MF is required as the output template");
@@ -262,7 +262,7 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             _compiledGCode = result.Output;
-            _compiledTemplate3MF = templateJob.Source3MFFile.ToArray();
+            _compiledTemplate3MF = (templateJob.Source3MFFile.ToArray(), templateJob.SourceGCodePath);
             _compiledSuggestedFileName = selectedJobs.Count == 1
                 ? $"{selectedJobs[0].PlateName}_compiled.gcode.3mf"
                 : $"multi_job_{selectedJobs.Count}plates_{DateTime.Now:yyyyMMdd_HHmmss}.gcode.3mf";
@@ -294,7 +294,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanExportCompiled3MF))]
     private async Task ExportCompiled3MF()
     {
-        if (!HasCompiledOutput || _compiledTemplate3MF == null || _compiledGCode == null)
+        if (!HasCompiledOutput || _compiledTemplate3MF is not { } template || _compiledGCode == null)
             return;
 
         try
@@ -313,7 +313,7 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             var threeMFData = await Task.Run(() =>
-                _threeMFCompiler.CompileMultiJob(_compiledGCode, _compiledTemplate3MF)
+                _threeMFCompiler.CompileMultiJob(_compiledGCode, template.Archive, template.GCodePath)
             );
 
             var topLevel = App.Current?.ApplicationLifetime is
